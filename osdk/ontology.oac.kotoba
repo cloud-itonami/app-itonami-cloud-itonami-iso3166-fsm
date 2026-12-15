@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-fsm
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.fsmmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-fsm")
+  (:iri-base "https://itonami.cloud/ns/fsm-market-entry-compliance#")
+
+  (class :fsm-market-entry-compliance/ProcurementStatute
+    (:extends [:kotoba/Resource])
+    (:implements [:fsm-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fsm-market-entry-compliance/entityId)
+    (:required [:fsm-market-entry-compliance/entityId :fsm-market-entry-compliance/codeTitle :fsm-market-entry-compliance/chapterNumber :fsm-market-entry-compliance/sectionRange :fsm-market-entry-compliance/operativeThreshold :fsm-market-entry-compliance/sourceUrl :fsm-market-entry-compliance/lastVerified])
+    (:invariant "The compliance governor must enforce all active statute gates before allowing phase advancement; no bidder may bypass a terminal-phase check")
+    (:meaning "governor"))
+
+  (class :fsm-market-entry-compliance/MarketEntryPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:fsm-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fsm-market-entry-compliance/entityId)
+    (:required [:fsm-market-entry-compliance/entityId :fsm-market-entry-compliance/phaseName :fsm-market-entry-compliance/phaseOrder :fsm-market-entry-compliance/isTerminal :fsm-market-entry-compliance/enteredAt])
+    (:invariant "When the Public Contracts Act threshold and the Financial Management Regulations threshold differ, both figures must be reported with an hon")
+    (:meaning "statute-reconciler"))
+
+  (class :fsm-market-entry-compliance/BidderEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:fsm-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fsm-market-entry-compliance/entityId)
+    (:required [:fsm-market-entry-compliance/entityId :fsm-market-entry-compliance/legalName :fsm-market-entry-compliance/registrationNumber :fsm-market-entry-compliance/isCitizenBidder :fsm-market-entry-compliance/bidPriceReductionEligible :fsm-market-entry-compliance/registeredAt])
+    (:invariant "Bid-price-reduction preference eligibility requires verified citizen-bidder status under the Foreign Investment Act of 1997 (Title 32 Chapte")
+    (:meaning "eligibility-gate"))
+
+  (class :fsm-market-entry-compliance/ComplianceGovernor
+    (:extends [:kotoba/Resource])
+    (:implements [:fsm-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fsm-market-entry-compliance/entityId)
+    (:required [:fsm-market-entry-compliance/entityId :fsm-market-entry-compliance/governorName :fsm-market-entry-compliance/iso3166Code :fsm-market-entry-compliance/endpointUrl :fsm-market-entry-compliance/healthPath :fsm-market-entry-compliance/isActive])
+    (:invariant "Phase transitions must respect the phaseOrder sequence; no bidder may skip intermediate phases or enter a terminal phase without passing all")
+    (:meaning "phase-validator"))
+
+  (class :fsm-market-entry-compliance/StatuteCatalogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:fsm-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fsm-market-entry-compliance/entityId)
+    (:required [:fsm-market-entry-compliance/entityId :fsm-market-entry-compliance/catalogKey :fsm-market-entry-compliance/gateType :fsm-market-entry-compliance/appliesToPhase :fsm-market-entry-compliance/isEnforced])
+    (:invariant "Culture facts must be scoped to their jurisdictional level; national-level facts apply to all bidders, state-level facts apply only to bidde")
+    (:meaning "jurisdiction-scoper"))
+
+  (class :fsm-market-entry-compliance/CultureFactRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:fsm-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fsm-market-entry-compliance/entityId)
+    (:required [:fsm-market-entry-compliance/entityId :fsm-market-entry-compliance/factKey :fsm-market-entry-compliance/factValue :fsm-market-entry-compliance/jurisdictionLevel :fsm-market-entry-compliance/sourceEdnPath])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A cultural or contextual fact record from the culture-tx.edn data source, used for jurisdictional and contextual enrichment."))
+
+  (relation :fsm-market-entry-compliance/governorEnforcesStatute
+    (:from :fsm-market-entry-compliance/ComplianceGovernor)
+    (:to :fsm-market-entry-compliance/ProcurementStatute)
+    (:foreign-key :fsm-market-entry-compliance/entityId))
+
+  (relation :fsm-market-entry-compliance/bidderTraversesPhase
+    (:from :fsm-market-entry-compliance/BidderEntity)
+    (:to :fsm-market-entry-compliance/MarketEntryPhase)
+    (:foreign-key :fsm-market-entry-compliance/entityId))
+
+  (relation :fsm-market-entry-compliance/statuteGatesPhase
+    (:from :fsm-market-entry-compliance/ProcurementStatute)
+    (:to :fsm-market-entry-compliance/MarketEntryPhase)
+    (:foreign-key :fsm-market-entry-compliance/entityId))
+
+  (relation :fsm-market-entry-compliance/catalogEntryReferencesStatute
+    (:from :fsm-market-entry-compliance/StatuteCatalogEntry)
+    (:to :fsm-market-entry-compliance/ProcurementStatute)
+    (:foreign-key :fsm-market-entry-compliance/entityId))
+
+  (relation :fsm-market-entry-compliance/cultureFactContextualizesBidder
+    (:from :fsm-market-entry-compliance/CultureFactRecord)
+    (:to :fsm-market-entry-compliance/BidderEntity)
+    (:foreign-key :fsm-market-entry-compliance/entityId))
+
+  (action :fsm-market-entry-compliance/register-bidder-entity
+    (:target :fsm-market-entry-compliance/BidderEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new bidder entity in the FSM market-entry registry, validating against Registrar of Corporations requirements under Title 36."))
+
+  (action :fsm-market-entry-compliance/advance-market-entry-phase
+    (:target :fsm-market-entry-compliance/MarketEntryPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a bidder entity to the next market-entry phase, enforcing statutory gates from the compliance governor."))
+
+  (action :fsm-market-entry-compliance/verify-procurement-statute
+    (:target :fsm-market-entry-compliance/ProcurementStatute)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-verifies a statutory provision against its primary text source (fsmlaw.org or DOFA) and updates the lastVerified timestamp."))
+
+  (action :fsm-market-entry-compliance/evaluate-bid-preference-eligibility
+    (:target :fsm-market-entry-compliance/BidderEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Evaluates whether a bidder entity qualifies for citizen-bidder bid-price-reduction preference under the Foreign Investment Act of 1997."))
+
+  (action :fsm-market-entry-compliance/catalog-statute-gate
+    (:target :fsm-market-entry-compliance/StatuteCatalogEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a statute catalog entry linking a statutory provision to a specific compliance gate or phase transition rule."))
+
+)

@@ -1,5 +1,3 @@
-export { advanceMarketEntryPhase } from './actions/advanceMarketEntryPhase.js';
-export { catalogStatuteGate } from './actions/catalogStatuteGate.js';
-export { evaluateBidPreferenceEligibility } from './actions/evaluateBidPreferenceEligibility.js';
-export { registerBidderEntity } from './actions/registerBidderEntity.js';
-export { verifyProcurementStatute } from './actions/verifyProcurementStatute.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';

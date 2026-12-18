@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-iso3166-fsm" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-iso3166--v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.fsmmarketentrycompliance" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.iso3166fsm" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIso3166Fsm" as const;
-export const ONTOLOGY_DISPLAY_NAME = "FSM Public-Sector Market-Entry & Procurement Compliance" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for Federated States of Micronesia public-procurement compliance actors, statutory bid-preference gates, and market-entry phase governance under the Public Contracts Act and Foreign Investmen" as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/fsm-market-entry-compliance-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISO3166-FSM Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISO3166-FSM: cloud-itonami-iso3166-fsm" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.KuniChiikiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "iso3166FsmToRepositoryAnchor",
+    "fromObject": "Iso3166FsmSchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "iso3166FsmToCanonicalParent",
+    "fromObject": "Iso3166FsmSchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 7 as const;
+export const SDK_PACKAGE_NAME = "@itonami/iso3166-fsm-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,33 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "ProcurementStatute": "entityId",
-  "MarketEntryPhase": "entityId",
-  "BidderEntity": "entityId",
-  "ComplianceGovernor": "entityId",
-  "StatuteCatalogEntry": "entityId",
-  "CultureFactRecord": "entityId"
+  "Iso3166FsmSchemeEntry": "schemeEntryId",
+  "Iso3166FsmConceptNode": "conceptNodeId",
+  "Iso3166FsmCrosswalkEdge": "crosswalkEdgeId",
+  "Iso3166FsmReceipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "register-bidder-entity": {
-    "objectType": "BidderEntity",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Iso3166FsmSchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "advance-market-entry-phase": {
-    "objectType": "MarketEntryPhase",
-    "primaryKey": "entityId"
+  "register-concept-node": {
+    "objectType": "Iso3166FsmConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "verify-procurement-statute": {
-    "objectType": "ProcurementStatute",
-    "primaryKey": "entityId"
-  },
-  "evaluate-bid-preference-eligibility": {
-    "objectType": "BidderEntity",
-    "primaryKey": "entityId"
-  },
-  "catalog-statute-gate": {
-    "objectType": "StatuteCatalogEntry",
-    "primaryKey": "entityId"
+  "record-crosswalk-edge": {
+    "objectType": "Iso3166FsmCrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
